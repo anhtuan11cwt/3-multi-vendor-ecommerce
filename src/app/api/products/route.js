@@ -10,9 +10,17 @@ export async function GET(request) {
     const sort = searchParams.get("sort");
     const min = searchParams.get("min");
     const max = searchParams.get("max");
+    const searchTerm = searchParams.get("search");
 
     const where = {};
     if (catId) where.categoryId = catId;
+    if (searchTerm) {
+      // Tìm theo tiêu đề, không phân biệt chữ hoa / chữ thường
+      where.title = {
+        contains: searchTerm,
+        mode: "insensitive",
+      };
+    }
 
     let products = await db.product.findMany({
       include: { farmer: { select: { userId: true } } },

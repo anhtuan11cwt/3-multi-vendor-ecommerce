@@ -4,7 +4,9 @@ import { getData } from "@/lib/getData";
 
 export default async function CategoryPage({ params, searchParams }) {
   const { slug } = await params;
-  const { sort, min, max } = await searchParams;
+  const { sort, min, max, page } = await searchParams;
+
+  const currentPage = Number.parseInt(page, 10) || 1;
 
   const category = await getData(`categories/filter/${slug}`);
 
@@ -28,6 +30,7 @@ export default async function CategoryPage({ params, searchParams }) {
       <h1 className="sr-only">{category.title}</h1>
       <Filter
         category={category}
+        currentPage={currentPage}
         label={category.title}
         products={Array.isArray(products) ? products : []}
       />

@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Pagination,
   PaginationContent,
@@ -8,22 +11,46 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
-export default function Paginate({ totalItems = 0, pageSize = 6 }) {
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+// Giữ nguyên toàn bộ tham số hiện có (sort, min, max, search...) khi đổi trang
+function buildHref(pathname, searchParams, page) {
+  const params = new URLSearchParams(searchParams.toString());
+  if (page <= 1) params.delete("page");
+  else params.set("page", String(page));
+  const query = params.toString();
+  return query ? `${pathname}?${query}` : pathname;
+}
+
+export default function Paginate({ currentPage = 1, totalPages = 1 }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   if (totalPages <= 1) return null;
 
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+  const firstPage = Math.max(1, Math.min(currentPage, totalPages));
+  const prevPage = Math.max(1, firstPage - 1);
+  const nextPage = Math.min(totalPages, firstPage + 1);
+
+  // Tối đa 3 số trang hiển thị: 1 2 3 ... (trang cuối) khi totalPages > 3
+  const pages =
+    totalPages <= 3
+      ? Array.from({ length: totalPages }, (_, index) => index + 1)
+      : [1, 2, 3];
 
   return (
     <Pagination>
       <PaginationContent>
         <PaginationItem>
-          <PaginationPrevious href="?page=1" />
+          <PaginationPrevious
+            aria-disabled={firstPage === 1}
+            href={buildHref(pathname, searchParams, prevPage)}
+          />
         </PaginationItem>
-        {pages.slice(0, 3).map((page) => (
+        {pages.map((page) => (
           <PaginationItem key={page}>
-            <PaginationLink href={`?page=${page}`} isActive={page === 1}>
+            <PaginationLink
+              href={buildHref(pathname, searchParams, page)}
+              isActive={page === firstPage}
+            >
               {page}
             </PaginationLink>
           </PaginationItem>
@@ -33,15 +60,23 @@ export default function Paginate({ totalItems = 0, pageSize = 6 }) {
             <PaginationItem>
               <PaginationEllipsis />
             </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href={`?page=${totalPages}`}>
-                {totalPages}
-              </PaginationLink>
-            </PaginationItem>
+            {!pages.includes(totalPages) && (
+              <PaginationItem>
+                <PaginationLink
+                  href={buildHref(pathname, searchParams, totalPages)}
+                  isActive={totalPages === firstPage}
+                >
+                  {totalPages}
+                </PaginationLink>
+              </PaginationItem>
+            )}
           </>
         )}
         <PaginationItem>
-          <PaginationNext href={`?page=${totalPages}`} />
+          <PaginationNext
+            aria-disabled={firstPage === totalPages}
+            href={buildHref(pathname, searchParams, nextPage)}
+          />
         </PaginationItem>
       </PaginationContent>
     </Pagination>
