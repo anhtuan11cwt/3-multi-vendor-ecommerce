@@ -25,7 +25,8 @@ export default function PriceFilter({ slug }) {
   } = useForm({ defaultValues: { max: "", min: "" } });
 
   // Bộ lọc giá chỉ hiển thị trên trang có hỗ trợ lọc (danh mục / tìm kiếm)
-  const enabled = Boolean(slug) || pathname.startsWith("/search");
+  const isSearchPage = pathname.startsWith("/search");
+  const enabled = Boolean(slug) || isSearchPage;
 
   const currentMin = searchParams.get("min");
   const currentMax = searchParams.get("max");
@@ -33,7 +34,7 @@ export default function PriceFilter({ slug }) {
 
   const buildHref = (range) => {
     // Giữ nguyên các tham số hiện có (sort, search...) chỉ thay min/max,
-    // đồng thời reset về trang 1 khi đổi bộ lọc giá.
+    // đồng thời đưa về trang 1 khi đổi bộ lọc giá.
     const params = new URLSearchParams(searchParams.toString());
     params.delete("page");
     if (range.min !== undefined) params.set("min", String(range.min));
@@ -44,10 +45,12 @@ export default function PriceFilter({ slug }) {
     return query ? `${pathname}?${query}` : pathname;
   };
 
+  // Đặt lại bộ lọc: xóa min, max, sort và page — giữ nguyên search
   const clearHref = (() => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("min");
     params.delete("max");
+    params.delete("sort");
     params.delete("page");
     const query = params.toString();
     return query ? `${pathname}?${query}` : pathname;
@@ -122,39 +125,43 @@ export default function PriceFilter({ slug }) {
         ))}
       </ul>
 
-      <form
-        className="flex flex-col gap-2 border-slate-200 border-t pt-3 dark:border-slate-700"
-        onSubmit={handleSubmit(onSubmit)}
-      >
-        <p className="text-slate-500 text-xs dark:text-slate-400">
-          Khoảng giá tùy chỉnh
-        </p>
-        <div className="flex items-center gap-1.5 min-[400px]:gap-2">
-          <input
-            aria-label="Giá tối thiểu"
-            className="w-full min-w-0 rounded-md border border-gray-300 bg-gray-50 px-2 py-1.5 text-sm outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500 dark:border-gray-600 dark:bg-slate-700 dark:text-slate-100"
-            placeholder="Từ"
-            type="number"
-            {...register("min")}
-          />
-          <input
-            aria-label="Giá tối đa"
-            className="w-full min-w-0 rounded-md border border-gray-300 bg-gray-50 px-2 py-1.5 text-sm outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500 dark:border-gray-600 dark:bg-slate-700 dark:text-slate-100"
-            placeholder="Đến"
-            type="number"
-            {...register("max")}
-          />
-          <button
-            className="shrink-0 rounded-md bg-lime-500 px-2.5 py-1.5 text-sm text-white hover:bg-lime-600 min-[400px]:px-3"
-            type="submit"
-          >
-            Lọc
-          </button>
-        </div>
-        {errors.min || errors.max ? (
-          <p className="text-red-500 text-xs">Vui lòng nhập giá hợp lệ.</p>
-        ) : null}
-      </form>
+      {/* Ẩn biểu mẫu nhập giá tùy chỉnh trên trang tìm kiếm */}
+      {!isSearchPage && (
+        <form
+          className="flex flex-col gap-2 border-slate-200 border-t pt-3 dark:border-slate-700"
+          onSubmit={handleSubmit(onSubmit)}
+        >
+          <p className="text-slate-500 text-xs dark:text-slate-400">
+            Khoảng giá tùy chỉnh
+          </p>
+          {/* Dưới 320px: input giữ bề rộng tối thiểu, nút Lọc tự xuống dòng */}
+          <div className="flex flex-wrap items-center gap-1.5 min-[400px]:gap-2">
+            <input
+              aria-label="Giá tối thiểu"
+              className="min-w-[5.5rem] grow basis-0 rounded-md border border-gray-300 bg-gray-50 px-2 py-1.5 text-sm outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500 dark:border-gray-600 dark:bg-slate-700 dark:text-slate-100"
+              placeholder="Từ"
+              type="number"
+              {...register("min")}
+            />
+            <input
+              aria-label="Giá tối đa"
+              className="min-w-[5.5rem] grow basis-0 rounded-md border border-gray-300 bg-gray-50 px-2 py-1.5 text-sm outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500 dark:border-gray-600 dark:bg-slate-700 dark:text-slate-100"
+              placeholder="Đến"
+              type="number"
+              {...register("max")}
+            />
+            <button
+              className="shrink-0 rounded-md bg-lime-500 px-2.5 py-1.5 text-sm text-white hover:bg-lime-600 min-[400px]:px-3"
+              type="submit"
+            >
+              Lọc
+            </button>
+          </div>
+          {errors.min || errors.max ? (
+            <p className="text-red-500 text-xs">Vui lòng nhập giá hợp lệ.</p>
+          ) : null}
+        </form>
+      )}
     </div>
   );
 }

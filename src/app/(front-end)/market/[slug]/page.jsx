@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import Filter from "@/components/front-end/filters/filter";
+import Filter, { PAGE_SIZE } from "@/components/front-end/filters/filter";
 import { getData } from "@/lib/getData";
 
 export default async function MarketPage({ params, searchParams }) {
   const { slug } = await params;
-  const { page } = await searchParams;
-  const currentPage = Number.parseInt(page, 10) || 1;
+  const { page: pageParam } = await searchParams;
+  const requestedPage = Number.parseInt(pageParam, 10) || 1;
 
   const markets = await getData("markets");
   const market = markets.find((item) => item.slug === slug);
@@ -17,12 +17,19 @@ export default async function MarketPage({ params, searchParams }) {
 
   const categories = await getData("categories");
   const marketCategoryIds = new Set(market.categoryIds || []);
-  const products = categories
+  const allProducts = categories
     .filter((category) => marketCategoryIds.has(category.id))
     .flatMap((category) => category.products || []);
 
+  // Trang chợ không gọi api/products nên tự phân trang tại đây
+  const totalProductCount = allProducts.length;
+  const totalPages = Math.max(1, Math.ceil(totalProductCount / PAGE_SIZE));
+  const page = Math.min(Math.max(1, requestedPage), totalPages);
+  const start = (page - 1) * PAGE_SIZE;
+  const products = allProducts.slice(start, start + PAGE_SIZE);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 min-[400px]:space-y-6">
       <div className="flex flex-col gap-3 rounded-lg bg-white p-3 shadow-sm sm:flex-row sm:items-center min-[400px]:gap-4 min-[400px]:p-4 dark:bg-slate-900">
         {market.imageUrl && (
           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg sm:h-24 sm:w-24 min-[400px]:h-16 min-[400px]:w-16">
@@ -35,12 +42,12 @@ export default async function MarketPage({ params, searchParams }) {
             />
           </div>
         )}
-        <div>
-          <h1 className="font-bold text-slate-900 text-xl dark:text-slate-100">
+        <div className="min-w-0">
+          <h1 className="break-words font-bold text-slate-900 text-xl dark:text-slate-100">
             {market.title}
           </h1>
           {market.description && (
-            <p className="mt-1 text-slate-600 text-sm dark:text-slate-400">
+            <p className="mt-1 break-words text-slate-600 text-sm dark:text-slate-400">
               {market.description}
             </p>
           )}
@@ -48,9 +55,10 @@ export default async function MarketPage({ params, searchParams }) {
       </div>
 
       <Filter
-        currentPage={currentPage}
+        currentPage={page}
         label={market.title}
         products={products}
+        totalProductCount={totalProductCount}
       />
     </div>
   );

@@ -13,26 +13,28 @@ export default function Filter({
   products,
   searchQuery,
   currentPage = 1,
+  totalProductCount,
 }) {
   const title = category?.title ?? label;
   const slug = category?.slug ?? null;
-  // Danh sách đã lọc đầy đủ (chưa cắt theo trang) → dùng để đếm tổng
-  const list = Array.isArray(products)
-    ? products
-    : Array.isArray(category?.products)
-      ? category.products
-      : [];
+  // Danh sách sản phẩm của trang hiện tại (đã phân trang từ phía máy chủ)
+  const list = Array.isArray(products) ? products : [];
 
-  const totalProductCount = list.length;
-  const totalPages = Math.max(1, Math.ceil(totalProductCount / PAGE_SIZE));
+  // Tổng số sản phẩm sau khi đã lọc (do máy chủ trả về),
+  // dùng độ dài danh sách làm giá trị dự phòng nếu không truyền vào
+  const total = Number.isFinite(totalProductCount)
+    ? totalProductCount
+    : list.length;
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(Math.max(1, currentPage), totalPages);
 
-  const startRange = totalProductCount === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const endRange = Math.min(page * PAGE_SIZE, totalProductCount);
+  const startRange = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const endRange = Math.min(page * PAGE_SIZE, total);
   const resultInfo =
-    totalProductCount === 0
+    total === 0
       ? null
-      : `Hiển thị ${startRange}–${endRange} / ${totalProductCount} kết quả`;
+      : `Hiển thị ${startRange}–${endRange} / ${total} kết quả`;
 
   return (
     <div className="space-y-3 min-[400px]:space-y-4 min-[640px]:space-y-6">
@@ -63,10 +65,9 @@ export default function Filter({
         <section className="col-span-12 md:col-span-9 min-[400px]:col-span-12">
           <FilteredProducts
             currentPage={page}
-            pageSize={PAGE_SIZE}
             products={list}
             searchQuery={searchQuery}
-            totalProductCount={totalProductCount}
+            totalPages={totalPages}
           />
         </section>
       </div>

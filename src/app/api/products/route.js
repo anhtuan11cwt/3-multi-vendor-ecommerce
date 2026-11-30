@@ -3,6 +3,8 @@ import db from "@/lib/db";
 import { resolveFarmerId } from "@/lib/resolve-farmer-id";
 import { productApiSchema } from "@/lib/validations/product";
 
+const DEFAULT_PAGE_SIZE = 3;
+
 export async function GET(request) {
   try {
     const { searchParams } = request.nextUrl;
@@ -11,6 +13,16 @@ export async function GET(request) {
     const min = searchParams.get("min");
     const max = searchParams.get("max");
     const searchTerm = searchParams.get("search");
+
+    // Phân trang thống nhất cho mọi trường hợp truy vấn
+    const requestedPage = Math.max(
+      1,
+      Number.parseInt(searchParams.get("page"), 10) || 1,
+    );
+    const pageSize = Math.max(
+      1,
+      Number.parseInt(searchParams.get("pageSize"), 10) || DEFAULT_PAGE_SIZE,
+    );
 
     const where = {};
     if (catId) where.categoryId = catId;
@@ -52,17 +64,27 @@ export async function GET(request) {
       });
     }
 
-    if (sort === "asc" || sort === "desc") {
-      const factor = sort === "asc" ? 1 : -1;
-      products.sort((a, b) => (priceOf(a) - priceOf(b)) * factor);
-    } else {
-      // Mặc định: A to Z theo tiêu đề
+    if (sort === "title") {
+      // Sắp xếp theo tiêu đề A → Z
       products.sort((a, b) =>
         (a.title || "").localeCompare(b.title || "", "vi"),
       );
+    } else if (sort === "desc") {
+      // Giá cao → thấp
+      products.sort((a, b) => priceOf(b) - priceOf(a));
+    } else {
+      // Mặc định (không có sort / sort=asc): giá thấp → cao (tăng dần)
+      products.sort((a, b) => priceOf(a) - priceOf(b));
     }
 
-    return NextResponse.json(products);
+    // Phân trang sau khi đã lọc giá và sắp xếp
+    const total = products.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const page = Math.min(requestedPage, totalPages);
+    const start = (page - 1) * pageSize;
+    const items = products.slice(start, start + pageSize);
+
+    return NextResponse.json({ items, page, pageSize, total });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
