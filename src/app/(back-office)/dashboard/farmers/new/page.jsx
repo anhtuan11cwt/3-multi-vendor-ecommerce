@@ -30,8 +30,8 @@ export default function NewFarmerPage() {
       contactPerson: "",
       contactPersonPhone: "",
       email: "",
+      fullName: "",
       isActive: false,
-      name: "",
       notes: "",
       paymentTerms: "",
       phone: "",
@@ -43,7 +43,7 @@ export default function NewFarmerPage() {
   const isActive = useWatch({ control: form.control, name: "isActive" });
 
   async function onSubmit(data) {
-    const code = generateUserCode("LFF", data.name);
+    const code = generateUserCode("LFF", data.fullName);
     const payload = { ...data, code, isActive };
 
     await makePostRequest({
@@ -65,10 +65,10 @@ export default function NewFarmerPage() {
             <FieldGroup>
               <Controller
                 control={form.control}
-                name="name"
+                name="fullName"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Tên nông dân</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>Họ và tên</FieldLabel>
                     <Input
                       {...field}
                       aria-invalid={fieldState.invalid}
@@ -78,7 +78,7 @@ export default function NewFarmerPage() {
                       )}
                       disabled={isLoading}
                       id={field.name}
-                      placeholder="Nhập tên nông dân"
+                      placeholder="Nguyễn Văn A"
                     />
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />

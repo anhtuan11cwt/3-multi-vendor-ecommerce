@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import FormHeader from "@/components/back-office/form-header";
 import { ToggleInput } from "@/components/form-inputs";
@@ -16,7 +16,8 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { makePostRequest } from "@/lib/api-request";
+import { makePutRequest } from "@/lib/api-request";
+import { getData } from "@/lib/getData";
 import { cn } from "@/lib/utils";
 import { farmerSchema } from "@/lib/validations/farmer";
 
@@ -30,8 +31,8 @@ export default function UpdateFarmerPage() {
       contactPerson: "",
       contactPersonPhone: "",
       email: "",
+      fullName: "",
       isActive: false,
-      name: "",
       notes: "",
       paymentTerms: "",
       phone: "",
@@ -42,17 +43,48 @@ export default function UpdateFarmerPage() {
 
   const isActive = useWatch({ control: form.control, name: "isActive" });
 
+  // Tải dữ liệu hồ sơ hiện có vào form
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadFarmer() {
+      try {
+        const response = await getData(`farmers/${id}`);
+        const profile = response?.data?.farmerProfile;
+        if (!profile || cancelled) return;
+
+        form.reset({
+          contactPerson: profile.contactPerson ?? "",
+          contactPersonPhone: profile.contactPersonPhone ?? "",
+          email: response.data.email ?? "",
+          fullName: profile.fullName ?? "",
+          isActive: profile.isActive ?? false,
+          notes: profile.notes ?? "",
+          paymentTerms: profile.paymentTerms ?? "",
+          phone: profile.phone ?? "",
+          physicalAddress: profile.physicalAddress ?? "",
+        });
+      } catch (error) {
+        console.error("Lỗi khi tải hồ sơ nông dân:", error);
+      }
+    }
+
+    loadFarmer();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, form]);
+
   async function onSubmit(data) {
-    const payload = { id, ...data, isActive };
-    console.log("Dữ liệu cập nhật:", payload);
-    await makePostRequest({
+    const payload = { ...data };
+    await makePutRequest({
       data: payload,
-      endpoint: "api/farmers",
-      reset: form.reset,
+      endpoint: `api/farmers/${id}`,
+      redirect: () => router.push("/dashboard/farmers"),
       resourceName: "Nông dân",
       setLoading: setIsLoading,
     });
-    router.push("/dashboard/farmers");
   }
 
   return (
@@ -64,10 +96,10 @@ export default function UpdateFarmerPage() {
             <FieldGroup>
               <Controller
                 control={form.control}
-                name="name"
+                name="fullName"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Tên nông dân</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>Họ và tên</FieldLabel>
                     <Input
                       {...field}
                       aria-invalid={fieldState.invalid}
@@ -77,7 +109,7 @@ export default function UpdateFarmerPage() {
                       )}
                       disabled={isLoading}
                       id={field.name}
-                      placeholder="Nhập tên nông dân"
+                      placeholder="Nguyễn Văn A"
                     />
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />

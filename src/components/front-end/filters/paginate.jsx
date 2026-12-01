@@ -30,6 +30,15 @@ export default function Paginate({ currentPage = 1, totalPages = 1 }) {
   const prevPage = Math.max(1, firstPage - 1);
   const nextPage = Math.min(totalPages, firstPage + 1);
 
+  const isFirstPage = firstPage <= 1;
+  const isLastPage = firstPage >= totalPages;
+
+  // Chặn điều hướng khi bấm nút ở ranh giới (trang đầu / trang cuối)
+  // hoặc bấm vào số trang đang xem — tránh refetch vô ích
+  const preventIfDisabled = (disabled) => (event) => {
+    if (disabled) event.preventDefault();
+  };
+
   // Tối đa 3 số trang hiển thị: 1 2 3 ... (trang cuối) khi totalPages > 3
   const pages =
     totalPages <= 3
@@ -41,15 +50,22 @@ export default function Paginate({ currentPage = 1, totalPages = 1 }) {
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious
-            aria-disabled={firstPage === 1}
+            aria-disabled={isFirstPage}
+            className={
+              isFirstPage ? "pointer-events-none opacity-50" : undefined
+            }
             href={buildHref(pathname, searchParams, prevPage)}
+            onClick={preventIfDisabled(isFirstPage)}
           />
         </PaginationItem>
         {pages.map((page) => (
           <PaginationItem key={page}>
             <PaginationLink
+              aria-disabled={page === firstPage}
+              className={page === firstPage ? "pointer-events-none" : undefined}
               href={buildHref(pathname, searchParams, page)}
               isActive={page === firstPage}
+              onClick={preventIfDisabled(page === firstPage)}
             >
               {page}
             </PaginationLink>
@@ -63,8 +79,13 @@ export default function Paginate({ currentPage = 1, totalPages = 1 }) {
             {!pages.includes(totalPages) && (
               <PaginationItem>
                 <PaginationLink
+                  aria-disabled={totalPages === firstPage}
+                  className={
+                    totalPages === firstPage ? "pointer-events-none" : undefined
+                  }
                   href={buildHref(pathname, searchParams, totalPages)}
                   isActive={totalPages === firstPage}
+                  onClick={preventIfDisabled(totalPages === firstPage)}
                 >
                   {totalPages}
                 </PaginationLink>
@@ -74,8 +95,12 @@ export default function Paginate({ currentPage = 1, totalPages = 1 }) {
         )}
         <PaginationItem>
           <PaginationNext
-            aria-disabled={firstPage === totalPages}
+            aria-disabled={isLastPage}
+            className={
+              isLastPage ? "pointer-events-none opacity-50" : undefined
+            }
             href={buildHref(pathname, searchParams, nextPage)}
+            onClick={preventIfDisabled(isLastPage)}
           />
         </PaginationItem>
       </PaginationContent>

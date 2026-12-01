@@ -4,13 +4,7 @@ import ActionColumn from "@/components/data-table/data-table-columns/action-colu
 import DateColumn from "@/components/data-table/data-table-columns/date-column";
 import SortableColumn from "@/components/data-table/data-table-columns/sortable-column";
 import { Checkbox } from "@/components/ui/checkbox";
-
-const ROLE_LABELS = {
-  ADMIN: "Quản trị viên",
-  FARMER: "Nông dân",
-  MODERATOR: "Điều hành viên",
-  USER: "Khách hàng",
-};
+import { getRoleLabel } from "@/lib/role-labels";
 
 export const columns = [
   {
@@ -42,10 +36,7 @@ export const columns = [
   },
   {
     accessorKey: "role",
-    cell: ({ row }) => {
-      const role = row.getValue("role");
-      return ROLE_LABELS[role] ?? "Không xác định";
-    },
+    cell: ({ row }) => getRoleLabel(row.getValue("role")),
     header: "Vai trò",
   },
   {

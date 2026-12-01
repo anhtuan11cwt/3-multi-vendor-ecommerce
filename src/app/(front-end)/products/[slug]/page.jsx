@@ -1,10 +1,10 @@
 import { Send } from "lucide-react";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import Breadcrumb from "@/components/front-end/Breadcrumb";
 import CategoryCarousel from "@/components/front-end/CategoryCarousel";
 import LocationSelect from "@/components/front-end/LocationSelect";
 import ProductDetailInfo from "@/components/front-end/ProductDetailInfo";
+import ProductGallery from "@/components/front-end/ProductGallery";
 import { getData } from "@/lib/getData";
 
 async function getProduct(slug) {
@@ -35,29 +35,20 @@ export default async function ProductDetailPage({ params }) {
   const relatedProducts = await getRelatedProducts(product.categoryId);
   const filteredRelated = relatedProducts.filter((p) => p.id !== product.id);
 
+  // Ảnh đại diện đứng đầu, các ảnh còn lại trong productImages (bỏ trùng)
+  const productImages = [
+    ...new Set(
+      [product.imageUrl, ...(product.productImages || [])].filter(Boolean),
+    ),
+  ];
+
   return (
     <div>
       <Breadcrumb items={{ [slug]: product.title }} />
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-4">
-          {product.imageUrl ? (
-            <div className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
-              <Image
-                alt={product.title}
-                className="object-cover"
-                fill
-                sizes="(max-width: 1024px) 100vw, 25vw"
-                src={product.imageUrl}
-              />
-            </div>
-          ) : (
-            <div className="flex aspect-square items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
-              <span className="text-slate-400 dark:text-slate-500">
-                Không có ảnh
-              </span>
-            </div>
-          )}
+          <ProductGallery alt={product.title} images={productImages} />
         </div>
 
         <div className="lg:col-span-5">
@@ -65,7 +56,7 @@ export default async function ProductDetailPage({ params }) {
         </div>
 
         <div className="lg:col-span-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+          <div className="rounded-xl border border-slate-200 bg-white p-3 min-[400px]:p-4 dark:border-slate-700 dark:bg-slate-800">
             <h2 className="mb-3 font-semibold text-lg text-slate-800 dark:text-slate-100">
               Giao hàng & Đổi trả
             </h2>

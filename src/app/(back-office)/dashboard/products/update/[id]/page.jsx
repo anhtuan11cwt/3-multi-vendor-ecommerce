@@ -26,7 +26,7 @@ export default async function UpdateProductPage({ params }) {
     .filter((f) => f.farmerProfile?.id)
     .map((f) => ({
       id: f.farmerProfile.id,
-      title: f.farmerProfile.name || f.name,
+      title: f.farmerProfile.fullName || f.name,
     }));
 
   return (

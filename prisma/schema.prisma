@@ -58,11 +58,10 @@ model UserProfile {
 
 model FarmerProfile {
   id                 String    @id @default(auto()) @map("_id") @db.ObjectId
-  name               String
-  code               String
+  fullName           String?
+  code               String?
   contactPerson      String?
   contactPersonPhone String?
-  email              String?
   phone              String?
   physicalAddress    String?
   notes              String?

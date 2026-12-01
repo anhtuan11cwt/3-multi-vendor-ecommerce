@@ -46,7 +46,7 @@ export async function POST(request) {
     const {
       userId,
       code,
-      name,
+      fullName,
       email,
       phone,
       physicalAddress,
@@ -87,7 +87,7 @@ export async function POST(request) {
       const user = await db.user.create({
         data: {
           email: email || `${code}@farmer.local`,
-          name,
+          name: fullName || code,
           role: "FARMER",
         },
       });
@@ -99,14 +99,13 @@ export async function POST(request) {
         code,
         contactPerson: contactPerson || null,
         contactPersonPhone: contactPersonPhone || null,
-        email: email || null,
+        fullName: fullName || null,
         isActive: isActive ?? false,
         landSize: landSize ? Number(landSize) : null,
         mainCrop: mainCrop || null,
-        name,
         notes: notes || null,
         paymentTerms: paymentTerms || null,
-        phone,
+        phone: phone || null,
         physicalAddress: physicalAddress || null,
         products,
         profileImageUrl: profileImageUrl || null,

@@ -82,10 +82,15 @@ function SidebarContent() {
     visibleNavLinks = [
       { href: "/dashboard/sales", icon: BadgeDollarSign, label: "Doanh số" },
       { href: "/dashboard/community", icon: Building2, label: "Cộng đồng" },
-      { href: "/dashboard/markets", icon: Store, label: "Chợ" },
       { href: "/dashboard/wallet", icon: Wallet, label: "Ví" },
       { href: "/dashboard/settings", icon: Settings, label: "Cài đặt" },
       { href: "/dashboard/profile", icon: User, label: "Hồ sơ" },
+      // Farmer cũng mua hàng trên cửa hàng nên cần xem đơn hàng của mình
+      {
+        href: "/dashboard/orders",
+        icon: ShoppingBag,
+        label: "Đơn hàng của tôi",
+      },
       { href: "/", icon: ShoppingCart, label: "Cửa hàng trực tuyến" },
     ];
     // Farmer chỉ quản lý sản phẩm và mã giảm giá do mình tạo
@@ -112,7 +117,7 @@ function SidebarContent() {
         <Link href="/dashboard">
           <Image
             alt="Logo cửa hàng"
-            className="w-36"
+            className="h-auto w-36"
             height={30}
             priority
             src="/logo.svg"

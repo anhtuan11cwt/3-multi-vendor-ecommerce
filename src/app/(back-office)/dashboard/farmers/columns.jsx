@@ -4,6 +4,7 @@ import ActionColumn from "@/components/data-table/data-table-columns/action-colu
 import DateColumn from "@/components/data-table/data-table-columns/date-column";
 import SortableColumn from "@/components/data-table/data-table-columns/sortable-column";
 import { Checkbox } from "@/components/ui/checkbox";
+import { getRoleLabel } from "@/lib/role-labels";
 
 export const columns = [
   {
@@ -43,6 +44,7 @@ export const columns = [
   },
   {
     accessorKey: "role",
+    cell: ({ row }) => getRoleLabel(row.getValue("role")),
     header: "Vai trò",
   },
   {
