@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -31,7 +31,9 @@ export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const role = pathname.includes("register-farmer") ? "FARMER" : "USER";
+  const plan = searchParams.get("plan");
 
   const form = useForm({
     defaultValues: {
@@ -48,7 +50,7 @@ export default function RegisterForm() {
 
     try {
       const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
-      const payload = { ...data, role };
+      const payload = { ...data, plan, role };
 
       const response = await fetch(`${baseURL}/api/users`, {
         body: JSON.stringify(payload),
@@ -63,7 +65,10 @@ export default function RegisterForm() {
 
         if (userRole === "FARMER") {
           toast.success("Tạo tài khoản thành công", { duration: 2000 });
-          router.push("/verify-email");
+          const userId = responseData.data?.id;
+          router.push(
+            userId ? `/verify-email?userId=${userId}` : "/verify-email",
+          );
         } else {
           toast.success("Tạo tài khoản thành công, vui lòng đăng nhập", {
             duration: 3000,
@@ -187,7 +192,7 @@ export default function RegisterForm() {
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[0.75rem]">
+        <div className="flex flex-col gap-1 text-[0.75rem] min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between min-[400px]:gap-x-2 min-[400px]:gap-y-1">
           <p className="min-w-0 break-words text-slate-600 dark:text-slate-400">
             Đã có tài khoản?{" "}
             <Link
@@ -203,7 +208,7 @@ export default function RegisterForm() {
           </p>
 
           {role === "USER" ? (
-            <p className="min-w-0 break-words text-right text-slate-600 dark:text-slate-400">
+            <p className="min-w-0 break-words text-left text-slate-600 min-[400px]:text-right dark:text-slate-400">
               Muốn bán hàng?{" "}
               <Link
                 className={cn(
@@ -211,13 +216,13 @@ export default function RegisterForm() {
                   isLoading &&
                     "pointer-events-none cursor-not-allowed opacity-50 hover:no-underline",
                 )}
-                href="/register-farmer"
+                href="/farmer-pricing"
               >
                 Đăng ký làm nông dân
               </Link>
             </p>
           ) : (
-            <p className="min-w-0 break-words text-right text-slate-600 dark:text-slate-400">
+            <p className="min-w-0 break-words text-left text-slate-600 min-[400px]:text-right dark:text-slate-400">
               Chỉ muốn mua hàng?{" "}
               <Link
                 className={cn(

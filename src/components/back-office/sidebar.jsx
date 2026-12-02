@@ -85,12 +85,8 @@ function SidebarContent() {
       { href: "/dashboard/wallet", icon: Wallet, label: "Ví" },
       { href: "/dashboard/settings", icon: Settings, label: "Cài đặt" },
       { href: "/dashboard/profile", icon: User, label: "Hồ sơ" },
-      // Farmer cũng mua hàng trên cửa hàng nên cần xem đơn hàng của mình
-      {
-        href: "/dashboard/orders",
-        icon: ShoppingBag,
-        label: "Đơn hàng của tôi",
-      },
+      // Mục "Đơn hàng của tôi" bị bỏ đối với farmer: nông dân muốn mua hàng
+      // nên dùng một tài khoản user thường riêng để tránh nhầm lẫn.
       { href: "/", icon: ShoppingCart, label: "Cửa hàng trực tuyến" },
     ];
     // Farmer chỉ quản lý sản phẩm và mã giảm giá do mình tạo

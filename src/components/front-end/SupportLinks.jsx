@@ -5,19 +5,19 @@ import Link from "next/link";
 const supportLinks = [
   {
     description: "Hướng dẫn chăm sóc khách hàng",
-    href: "/help",
+    href: "/support",
     icon: HelpCircle,
     title: "Trung tâm hỗ trợ",
   },
   {
     description: "Đổi trả nhanh",
-    href: "/returns",
+    href: "/support?page=return-policy",
     icon: RefreshCw,
     title: "Đổi trả dễ dàng",
   },
   {
     description: "Hàng triệu lượt truy cập",
-    href: "/register-farmer",
+    href: "/farmer-pricing",
     icon: CircleDollarSign,
     title: "Bán hàng trên LiLi",
   },
@@ -28,18 +28,18 @@ export default function SupportLinks() {
     <div className="flex flex-col gap-3">
       {supportLinks.map((link) => (
         <Link
-          className="flex items-center gap-3 rounded-lg bg-white p-4 transition-all hover:shadow-md dark:bg-slate-800"
+          className="flex items-center gap-2.5 rounded-lg bg-white p-3 transition-all hover:shadow-md min-[400px]:gap-3 min-[400px]:p-4 dark:bg-slate-800"
           href={link.href}
           key={link.href}
         >
-          <div className="flex shrink-0 items-center justify-center rounded-lg bg-slate-100 p-3 text-slate-900 dark:bg-slate-700 dark:text-slate-100">
+          <div className="flex shrink-0 items-center justify-center rounded-lg bg-slate-100 p-2 text-slate-900 min-[400px]:p-3 dark:bg-slate-700 dark:text-slate-100">
             <link.icon size={20} />
           </div>
-          <div>
-            <h2 className="font-semibold text-slate-900 text-sm uppercase tracking-wider dark:text-slate-100">
+          <div className="min-w-0">
+            <h2 className="break-words font-semibold text-slate-900 text-sm uppercase tracking-wider dark:text-slate-100">
               {link.title}
             </h2>
-            <p className="text-slate-500 text-xs dark:text-slate-400">
+            <p className="break-words text-slate-500 text-xs dark:text-slate-400">
               {link.description}
             </p>
           </div>

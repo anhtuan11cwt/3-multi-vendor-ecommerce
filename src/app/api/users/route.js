@@ -24,7 +24,7 @@ export async function POST(request) {
       );
     }
 
-    const { name, email, password, role } = parsed.data;
+    const { name, email, password, role, plan } = parsed.data;
 
     const existingUser = await db.user.findUnique({
       where: { email },
@@ -51,6 +51,7 @@ export async function POST(request) {
         email,
         name,
         password: hashedPassword,
+        plan: plan ?? null,
         role,
         verificationToken: encodedToken,
       },

@@ -12,8 +12,12 @@ export default function LargeCard({ data }) {
     >
       <div className="flex flex-col items-center gap-1 p-2 sm:gap-2">
         <Layers className="size-5 sm:size-7" />
-        <span className="text-[10px] opacity-90 sm:text-xs">{data.period}</span>
-        <span className="font-bold text-lg sm:text-2xl">{data.sales}</span>
+        <span className="break-words text-center text-[10px] leading-tight opacity-90 sm:text-xs">
+          {data.period}
+        </span>
+        <span className="font-bold text-lg tabular-nums sm:text-2xl">
+          {data.sales}
+        </span>
       </div>
     </Card>
   );

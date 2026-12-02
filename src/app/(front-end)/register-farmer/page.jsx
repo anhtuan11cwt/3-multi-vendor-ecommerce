@@ -1,5 +1,12 @@
+import { Suspense } from "react";
 import RegisterForm from "@/components/front-end/form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export const metadata = {
+  description:
+    "Đăng ký làm nông dân để bán nông sản trên nền tảng thương mại điện tử LiLi.",
+  title: "Đăng ký làm nông dân | LiLi",
+};
 
 export default function RegisterFarmerPage() {
   return (
@@ -11,7 +18,9 @@ export default function RegisterFarmerPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <RegisterForm />
+          <Suspense>
+            <RegisterForm />
+          </Suspense>
         </CardContent>
       </Card>
     </div>

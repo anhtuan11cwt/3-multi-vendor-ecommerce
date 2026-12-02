@@ -1,5 +1,12 @@
+import { Suspense } from "react";
 import RegisterForm from "@/components/front-end/form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export const metadata = {
+  description:
+    "Tạo tài khoản người mua hàng trên nền tảng thương mại điện tử LiLi.",
+  title: "Tạo tài khoản mới | LiLi",
+};
 
 export default function RegisterPage() {
   return (
@@ -11,7 +18,9 @@ export default function RegisterPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <RegisterForm />
+          <Suspense>
+            <RegisterForm />
+          </Suspense>
         </CardContent>
       </Card>
     </div>

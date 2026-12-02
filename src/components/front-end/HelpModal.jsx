@@ -18,13 +18,13 @@ const supportLinks = [
   },
   {
     description: "Theo dõi đơn hàng của bạn",
-    href: "/track",
+    href: "/support?page=track-your-order",
     icon: Truck,
     label: "Theo dõi đơn hàng",
   },
   {
     description: "Chính sách đổi trả",
-    href: "/returns",
+    href: "/support?page=return-policy",
     icon: CornerDownLeft,
     label: "Đổi trả & hoàn tiền",
   },
@@ -49,7 +49,7 @@ export default function HelpModal({ onClose, open }) {
       />
 
       <div className="relative mx-4 w-full max-w-lg rounded-lg bg-white shadow-xl dark:bg-slate-800">
-        <div className="flex items-center justify-between border-b px-6 py-4 dark:border-gray-600">
+        <div className="flex items-center justify-between border-b px-4 py-3 min-[400px]:px-6 min-[400px]:py-4 dark:border-gray-600">
           <div>
             <h2 className="font-semibold text-lg text-slate-900 dark:text-slate-100">
               Cần trợ giúp về mua sắm?
@@ -68,7 +68,7 @@ export default function HelpModal({ onClose, open }) {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 p-6">
+        <div className="grid grid-cols-1 gap-2 p-4 min-[400px]:grid-cols-2 min-[400px]:gap-4 min-[400px]:p-6">
           {supportLinks.map((link) => (
             <Link
               className="flex items-center gap-3 rounded-md p-3 transition-all duration-200 hover:bg-slate-50 dark:hover:bg-slate-700"

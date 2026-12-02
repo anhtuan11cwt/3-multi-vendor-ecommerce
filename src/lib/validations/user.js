@@ -5,6 +5,7 @@ export const registerSchema = z.object({
   email: z.string().trim().email("Email không hợp lệ"),
   name: vietnameseNameSchema,
   password: passwordSchema,
+  plan: z.string().trim().min(1, "Gói dịch vụ không hợp lệ").nullish(),
   role: z.enum(["USER", "FARMER"]).default("USER"),
 });
 

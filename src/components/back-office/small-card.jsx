@@ -19,7 +19,7 @@ export default function SmallCard({ data }) {
           <span className="block truncate text-slate-800 text-xs dark:text-slate-50">
             {data.title}
           </span>
-          <p className="font-bold text-lg text-slate-900 sm:text-2xl dark:text-slate-50">
+          <p className="truncate font-bold text-lg text-slate-900 tabular-nums sm:text-2xl dark:text-slate-50">
             {data.number}
           </p>
         </div>

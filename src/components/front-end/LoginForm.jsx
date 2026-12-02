@@ -174,7 +174,7 @@ export default function LoginForm() {
               isLoading &&
                 "pointer-events-none cursor-not-allowed opacity-50 hover:no-underline",
             )}
-            href="/register-farmer"
+            href="/farmer-pricing"
           >
             Đăng ký làm nông dân
           </Link>
