@@ -75,10 +75,18 @@ function SidebarContent() {
   if (status === "loading") return <Loading />;
 
   const role = session?.user?.role?.toLowerCase();
+  const isApprovedFarmer = role === "farmer" && session?.user?.status === true;
   let visibleNavLinks = navLinks;
   let visibleCatalogLinks = catalogLinks;
 
-  if (role === "farmer") {
+  if (role === "farmer" && !isApprovedFarmer) {
+    // Farmer chưa được duyệt: chỉ giữ mục cửa hàng trực tuyến (để đăng xuất
+    // từ user-avatar), ẩn toàn bộ quản lý
+    visibleNavLinks = [
+      { href: "/", icon: ShoppingCart, label: "Cửa hàng trực tuyến" },
+    ];
+    visibleCatalogLinks = [];
+  } else if (role === "farmer") {
     visibleNavLinks = [
       { href: "/dashboard/sales", icon: BadgeDollarSign, label: "Doanh số" },
       { href: "/dashboard/community", icon: Building2, label: "Cộng đồng" },

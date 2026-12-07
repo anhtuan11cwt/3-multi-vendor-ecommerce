@@ -41,10 +41,12 @@ export default function FarmersPage() {
             code: "Mã nông dân",
             createdAt: "Ngày tạo",
             email: "Email",
-            isActive: "Trạng thái",
+            isActive: "Hoạt động",
             name: "Tên nông dân",
             phone: "Số điện thoại",
+            plan: "Gói dịch vụ",
             role: "Vai trò",
+            status: "Duyệt tài khoản",
           }}
           columns={columns}
           data={data}

@@ -33,6 +33,49 @@ export async function PUT(request, { params }) {
   try {
     const { id } = await params;
     const body = await request.json();
+
+    // Duyệt/từ chối tài khoản nông dân: cập nhật User.status và
+    // emailVerified (chỉ xử lý approval, không đụng tới hồ sơ)
+    if (Object.hasOwn(body, "status")) {
+      const { status, emailVerified } = body;
+
+      if (typeof status !== "boolean") {
+        return NextResponse.json(
+          { message: "Trạng thái không hợp lệ", status: 400 },
+          { status: 400 },
+        );
+      }
+
+      const existingUser = await db.user.findUnique({ where: { id } });
+
+      if (!existingUser) {
+        return NextResponse.json(
+          { message: "Không tìm thấy nông dân", status: 404 },
+          { status: 404 },
+        );
+      }
+
+      const updatedUser = await db.user.update({
+        data: {
+          emailVerified:
+            typeof emailVerified === "boolean"
+              ? emailVerified
+              : status
+                ? true
+                : existingUser.emailVerified,
+          status,
+        },
+        where: { id },
+      });
+
+      console.log("Đã cập nhật trạng thái nông dân:", updatedUser.id);
+
+      return NextResponse.json({
+        data: updatedUser,
+        message: "Cập nhật trạng thái nông dân thành công",
+      });
+    }
+
     const parsed = farmerUpdateSchema.safeParse(body);
 
     if (!parsed.success) {

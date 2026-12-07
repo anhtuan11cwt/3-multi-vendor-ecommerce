@@ -3,6 +3,7 @@
 import ActionColumn from "@/components/data-table/data-table-columns/action-column";
 import DateColumn from "@/components/data-table/data-table-columns/date-column";
 import SortableColumn from "@/components/data-table/data-table-columns/sortable-column";
+import StatusSelect from "@/components/data-table/data-table-columns/status-select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getRoleLabel } from "@/lib/role-labels";
 
@@ -48,6 +49,17 @@ export const columns = [
     header: "Vai trò",
   },
   {
+    accessorKey: "status",
+    cell: ({ row }) => <StatusSelect row={row} />,
+    enableSorting: false,
+    header: "Duyệt tài khoản",
+  },
+  {
+    accessorKey: "plan",
+    cell: ({ row }) => row.getValue("plan") || "—",
+    header: "Gói dịch vụ",
+  },
+  {
     accessorKey: "farmerProfile.isActive",
     cell: ({ row }) => {
       const isActive = row.getValue("farmerProfile.isActive");
@@ -63,7 +75,7 @@ export const columns = [
         </span>
       );
     },
-    header: "Trạng thái",
+    header: "Hoạt động",
   },
   {
     accessorKey: "createdAt",

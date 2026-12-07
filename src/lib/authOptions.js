@@ -14,6 +14,7 @@ export const authOptions = {
         token.image = user.image;
         token.name = user.name;
         token.role = user.role;
+        token.status = user.status;
       }
       return token;
     },
@@ -25,6 +26,7 @@ export const authOptions = {
         session.user.image = token.image;
         session.user.name = token.name;
         session.user.role = token.role;
+        session.user.status = token.status;
       }
       return session;
     },
@@ -84,6 +86,7 @@ export const authOptions = {
           image: existingUser.image,
           name: existingUser.name,
           role: existingUser.role,
+          status: existingUser.status,
         };
 
         console.log("authorize: đối tượng người dùng", user);

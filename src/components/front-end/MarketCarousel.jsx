@@ -12,12 +12,18 @@ const responsive = {
     slidesToSlide: 1,
   },
   mobile: {
-    breakpoint: { max: 640, min: 0 },
+    breakpoint: { max: 640, min: 360 },
     items: 2,
     slidesToSlide: 1,
   },
+  // Màn hình rất hẹp (< 360px, kể cả dưới 320px): 1 mục cho đủ chỗ
+  superMobile: {
+    breakpoint: { max: 359, min: 0 },
+    items: 1,
+    slidesToSlide: 1,
+  },
   tablet: {
-    breakpoint: { max: 1024, min: 640 },
+    breakpoint: { max: 1024, min: 641 },
     items: 3,
     slidesToSlide: 1,
   },
@@ -25,21 +31,22 @@ const responsive = {
 
 export default function MarketCarousel({ markets = [] }) {
   return (
-    <div className="rounded-lg bg-slate-50 p-4 dark:bg-slate-900">
-      <h2 className="mb-4 text-center font-bold text-2xl text-lime-600 dark:text-lime-500">
+    <div className="rounded-lg bg-slate-50 p-3 min-[400px]:p-4 dark:bg-slate-900">
+      <h2 className="mb-4 text-center font-bold text-lime-600 text-xl min-[400px]:text-2xl dark:text-lime-500">
         Mua sắm theo chợ
       </h2>
       <Carousel
         arrows
         autoPlay
-        autoPlaySpeed={3000}
+        autoPlaySpeed={5000}
         responsive={responsive}
         swipeable
+        transitionDuration={1000}
       >
         {markets.map((market, index) => (
           <div className="px-2" key={market.id ?? index}>
             <Link
-              className="block rounded-lg bg-white p-4 text-center transition-all hover:shadow-md dark:bg-slate-700"
+              className="block rounded-lg bg-white p-3 text-center transition-all hover:shadow-md min-[400px]:p-4 dark:bg-slate-700"
               href={`/market/${market.slug}`}
             >
               {market.imageUrl ? (

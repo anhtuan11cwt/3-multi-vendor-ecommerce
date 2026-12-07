@@ -103,7 +103,7 @@ export default function DataTable({
           searchPlaceholder={searchPlaceholder}
           table={table}
         />
-        <div className="overflow-hidden rounded-md border">
+        <div className="w-full overflow-x-auto rounded-md border">
           <Table className="min-w-[600px]">
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (

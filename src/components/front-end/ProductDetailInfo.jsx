@@ -1,4 +1,5 @@
 import AddToCartButton from "@/components/front-end/AddToCartButton";
+import ProductShareButton from "@/components/front-end/ProductShareButton";
 
 export default function ProductDetailInfo({ product }) {
   const discountPercent =
@@ -12,7 +13,7 @@ export default function ProductDetailInfo({ product }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-slate-800 text-xl dark:text-slate-100">
+        <h2 className="font-semibold text-lg text-slate-800 min-[400px]:text-xl dark:text-slate-100">
           {product.title}
         </h2>
       </div>
@@ -23,7 +24,7 @@ export default function ProductDetailInfo({ product }) {
         </p>
       )}
 
-      <div className="flex items-center gap-3 border-slate-200 border-b pb-4 dark:border-slate-700">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-slate-200 border-b pb-4 dark:border-slate-700">
         {product.sku && (
           <span className="text-slate-500 text-sm dark:text-slate-400">
             SKU: {product.sku}
@@ -59,6 +60,10 @@ export default function ProductDetailInfo({ product }) {
 
       <div className="border-slate-200 border-b pb-4 dark:border-slate-700">
         <AddToCartButton product={product} />
+      </div>
+
+      <div className="flex items-center gap-3">
+        <ProductShareButton product={product} />
       </div>
     </div>
   );

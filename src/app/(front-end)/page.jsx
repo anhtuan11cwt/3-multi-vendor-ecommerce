@@ -15,12 +15,22 @@ export default async function Home() {
     Array.isArray(categoriesData) ? categoriesData : []
   ).filter((category) => (category.products?.length ?? 0) > 3);
 
+  const trainingsData = await getData("trainings");
+  const trainings = (Array.isArray(trainingsData) ? trainingsData : []).slice(
+    0,
+    3,
+  );
+
   return (
     <>
       <Hero />
       <MarketList />
       <Categories categories={categories} />
-      <CommunityTrainings />
+      <CommunityTrainings
+        showSeeAll
+        title="Bài viết nổi bật"
+        trainings={trainings}
+      />
     </>
   );
 }
