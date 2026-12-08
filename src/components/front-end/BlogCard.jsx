@@ -2,20 +2,12 @@ import { MoveRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { convertIsoDateToNormalDate } from "@/lib/convert-iso-date-to-normal-date";
-import { getData } from "@/lib/getData";
 
-export default async function BlogCard({ training }) {
-  const { title, slug, imageUrl, createdAt, categoryId } = training;
+export default function BlogCard({ training }) {
+  const { title, slug, imageUrl, createdAt, category } = training;
 
-  let categoryTitle = "";
-  if (categoryId) {
-    try {
-      const category = await getData(`categories/${categoryId}`);
-      categoryTitle = category?.title ?? "";
-    } catch {
-      categoryTitle = "";
-    }
-  }
+  // category đã được include sẵn trong API trainings (không cần fetch từng bài)
+  const categoryTitle = category?.title ?? "";
 
   const normalDate = convertIsoDateToNormalDate(createdAt);
   const href = `/blogs/${slug}`;
@@ -25,13 +17,14 @@ export default async function BlogCard({ training }) {
       <Link className="block overflow-hidden" href={href}>
         <Image
           alt={title}
-          className="h-48 w-full object-cover transition-transform duration-300 hover:scale-105"
+          className="h-48 w-full object-cover transition-transform duration-300 hover:scale-105 max-[319px]:h-40"
           height={192}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           src={imageUrl}
           width={400}
         />
       </Link>
-      <div className="p-3 min-[400px]:p-4">
+      <div className="p-3 max-[319px]:p-2.5 min-[400px]:p-4">
         <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-500 text-xs dark:text-slate-400">
           {categoryTitle && (
             <span className="font-medium text-lime-600 dark:text-lime-500">

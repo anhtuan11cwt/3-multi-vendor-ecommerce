@@ -50,7 +50,7 @@ export default function Breadcrumb({ items: customItems }) {
     : defaultItems;
 
   return (
-    <nav className="mb-8 flex items-center gap-1 text-slate-500 text-sm dark:text-slate-400">
+    <nav className="mb-8 flex flex-wrap items-center gap-1 text-slate-500 text-sm max-[319px]:mb-6 max-[319px]:text-xs min-[400px]:mb-10 dark:text-slate-400">
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
         return (

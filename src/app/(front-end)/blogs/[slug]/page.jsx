@@ -22,8 +22,10 @@ export default async function BlogDetailPage({ params }) {
 
   const normalDate = convertIsoDateToNormalDate(training.createdAt);
 
-  const trainingsData = await getData("trainings");
-  const allTrainings = Array.isArray(trainingsData) ? trainingsData : [];
+  const trainingsData = await getData("trainings?pageSize=24");
+  const allTrainings = Array.isArray(trainingsData?.items)
+    ? trainingsData.items
+    : [];
   const recentTrainings = allTrainings.filter(
     (item) => item.id !== training.id,
   );
@@ -39,22 +41,24 @@ export default async function BlogDetailPage({ params }) {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-7xl px-3 py-6 sm:px-6 lg:px-8 min-[400px]:px-4 min-[400px]:py-8">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-7 lg:gap-8">
+      <div className="mx-auto w-full max-w-7xl px-3 py-6 max-[319px]:px-2.5 max-[319px]:py-4 sm:px-6 lg:px-8 min-[400px]:px-4 min-[400px]:py-8">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-7 lg:gap-8 min-[400px]:gap-6">
           <article className="min-w-0 lg:col-span-5">
             {normalDate && (
               <p className="mb-2 text-slate-500 text-sm dark:text-slate-400">
                 {normalDate}
               </p>
             )}
-            <h1 className="mb-4 break-words font-bold text-2xl text-slate-800 sm:text-4xl min-[400px]:text-3xl dark:text-slate-100">
+            <h1 className="mb-4 break-words font-bold text-2xl text-slate-800 max-[319px]:text-xl sm:text-4xl min-[400px]:text-3xl dark:text-slate-100">
               {training.title}
             </h1>
             {training.imageUrl && (
               <Image
                 alt={training.title}
-                className="mb-6 h-48 w-full rounded-md object-cover sm:h-80 min-[400px]:h-64"
+                className="mb-6 h-48 w-full rounded-md object-cover max-[319px]:h-36 sm:h-80 min-[400px]:h-64"
                 height={320}
+                priority
+                sizes="(min-width: 1024px) 60vw, 100vw"
                 src={training.imageUrl}
                 width={1200}
               />

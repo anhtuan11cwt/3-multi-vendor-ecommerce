@@ -2,12 +2,49 @@ import { NextResponse } from "next/server";
 import db from "@/lib/db";
 import { trainingApiSchema } from "@/lib/validations/training";
 
-export async function GET() {
+const DEFAULT_PAGE_SIZE = 6;
+
+export async function GET(request) {
   try {
-    const trainings = await db.training.findMany({
+    const { searchParams } = request.nextUrl;
+    const catId = searchParams.get("catId");
+    const searchTerm = searchParams.get("search");
+
+    // Phân trang thống nhất cho mọi trường hợp truy vấn
+    const requestedPage = Math.max(
+      1,
+      Number.parseInt(searchParams.get("page"), 10) || 1,
+    );
+    const pageSize = Math.max(
+      1,
+      Number.parseInt(searchParams.get("pageSize"), 10) || DEFAULT_PAGE_SIZE,
+    );
+
+    const where = {};
+    if (catId) where.categoryId = catId;
+    if (searchTerm) {
+      // Tìm theo tiêu đề, không phân biệt chữ hoa / chữ thường
+      where.title = {
+        contains: searchTerm,
+        mode: "insensitive",
+      };
+    }
+
+    const total = await db.training.count({ where });
+
+    // API tự động giới hạn về trang hợp lệ khi page vượt quá tổng số trang
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const page = Math.min(requestedPage, totalPages);
+
+    const items = await db.training.findMany({
+      include: { category: { select: { id: true, slug: true, title: true } } },
       orderBy: { createdAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      where,
     });
-    return NextResponse.json(trainings);
+
+    return NextResponse.json({ items, page, pageSize, total });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

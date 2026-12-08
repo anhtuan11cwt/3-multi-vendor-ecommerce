@@ -14,7 +14,7 @@ export default function CommunityPage() {
     async function fetchData() {
       try {
         const result = await getData("trainings");
-        setData(result);
+        setData(Array.isArray(result?.items) ? result.items : []);
       } catch (error) {
         console.error("Lỗi khi tải bài đào tạo:", error);
       } finally {

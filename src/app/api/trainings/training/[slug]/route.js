@@ -5,6 +5,7 @@ export async function GET(_request, { params }) {
   try {
     const { slug } = await params;
     const training = await db.training.findUnique({
+      include: { category: { select: { id: true, slug: true, title: true } } },
       where: { slug },
     });
 

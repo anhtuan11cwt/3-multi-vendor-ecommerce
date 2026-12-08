@@ -15,11 +15,10 @@ export default async function Home() {
     Array.isArray(categoriesData) ? categoriesData : []
   ).filter((category) => (category.products?.length ?? 0) > 3);
 
-  const trainingsData = await getData("trainings");
-  const trainings = (Array.isArray(trainingsData) ? trainingsData : []).slice(
-    0,
-    3,
-  );
+  const trainingsData = await getData("trainings?pageSize=3");
+  const trainings = Array.isArray(trainingsData?.items)
+    ? trainingsData.items
+    : [];
 
   return (
     <>
