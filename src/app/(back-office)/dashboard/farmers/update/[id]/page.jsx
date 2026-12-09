@@ -3,9 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import FormHeader from "@/components/back-office/form-header";
-import { ToggleInput } from "@/components/form-inputs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -32,7 +31,6 @@ export default function UpdateFarmerPage() {
       contactPersonPhone: "",
       email: "",
       fullName: "",
-      isActive: false,
       notes: "",
       paymentTerms: "",
       phone: "",
@@ -41,7 +39,8 @@ export default function UpdateFarmerPage() {
     resolver: zodResolver(farmerSchema),
   });
 
-  const isActive = useWatch({ control: form.control, name: "isActive" });
+  // Lưu ý: FarmerProfile.isActive KHÔNG chỉnh sửa ở form này —
+  // nó đồng bộ tự động với cột "Duyệt tài khoản" (User.status) khi Admin duyệt
 
   // Tải dữ liệu hồ sơ hiện có vào form
   useEffect(() => {
@@ -58,7 +57,6 @@ export default function UpdateFarmerPage() {
           contactPersonPhone: profile.contactPersonPhone ?? "",
           email: response.data.email ?? "",
           fullName: profile.fullName ?? "",
-          isActive: profile.isActive ?? false,
           notes: profile.notes ?? "",
           paymentTerms: profile.paymentTerms ?? "",
           phone: profile.phone ?? "",
@@ -78,6 +76,8 @@ export default function UpdateFarmerPage() {
 
   async function onSubmit(data) {
     const payload = { ...data };
+    // Không gửi isActive: trạng thái hoạt động đồng bộ theo cột "Duyệt tài khoản"
+    delete payload.isActive;
     await makePutRequest({
       data: payload,
       endpoint: `api/farmers/${id}`,
@@ -88,12 +88,12 @@ export default function UpdateFarmerPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="mx-auto max-w-4xl space-y-4 max-[319px]:space-y-3">
       <FormHeader disabled={isLoading} title="Cập nhật nông dân" />
-      <Card>
+      <Card className="max-[319px]:[--card-spacing:--spacing(3)]">
         <CardContent>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <FieldGroup>
+            <FieldGroup className="max-[319px]:gap-5">
               <Controller
                 control={form.control}
                 name="fullName"
@@ -305,15 +305,7 @@ export default function UpdateFarmerPage() {
                 )}
               />
 
-              <ToggleInput
-                label="Trạng thái nông dân"
-                loading={isLoading}
-                name="isActive"
-                register={form.register}
-                value={isActive}
-              />
-
-              <div className="flex justify-end gap-3 pt-4">
+              <div className="flex justify-end gap-3 pt-4 max-[319px]:flex-col-reverse max-[319px]:gap-2">
                 <Button
                   className={cn(
                     isLoading &&
@@ -326,7 +318,11 @@ export default function UpdateFarmerPage() {
                 >
                   Đặt lại
                 </Button>
-                <Button disabled={isLoading} type="submit">
+                <Button
+                  className="max-[319px]:w-full"
+                  disabled={isLoading}
+                  type="submit"
+                >
                   {isLoading ? "Đang cập nhật..." : "Cập nhật nông dân"}
                 </Button>
               </div>

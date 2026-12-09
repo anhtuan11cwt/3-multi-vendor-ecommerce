@@ -1,5 +1,7 @@
 "use client";
 
+import { Eye } from "lucide-react";
+import Link from "next/link";
 import ActionColumn from "@/components/data-table/data-table-columns/action-column";
 import DateColumn from "@/components/data-table/data-table-columns/date-column";
 import SortableColumn from "@/components/data-table/data-table-columns/sortable-column";
@@ -81,6 +83,21 @@ export const columns = [
     accessorKey: "createdAt",
     cell: ({ row }) => <DateColumn accessorKey="createdAt" row={row} />,
     header: "Ngày tạo",
+  },
+  {
+    cell: ({ row }) => (
+      <Link
+        aria-label={`Xem chi tiết ${row.original.name ?? "nông dân"}`}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-lime-600 hover:bg-lime-50 hover:text-lime-700 dark:hover:bg-lime-950"
+        href={`/dashboard/farmers/${row.original.id}`}
+        title="Xem chi tiết"
+      >
+        <Eye className="h-4 w-4" />
+      </Link>
+    ),
+    enableSorting: false,
+    header: "Xem",
+    id: "view",
   },
   {
     cell: ({ row }) => (

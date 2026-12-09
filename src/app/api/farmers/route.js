@@ -54,7 +54,6 @@ export async function POST(request) {
       contactPersonPhone,
       paymentTerms,
       notes,
-      isActive,
       landSize,
       mainCrop,
       products,
@@ -62,6 +61,8 @@ export async function POST(request) {
     } = parsed.data;
 
     let farmerUserId = userId;
+    // FarmerProfile.isActive luôn phản ánh User.status (chờ duyệt → false)
+    let isActiveValue = false;
 
     if (farmerUserId) {
       const user = await db.user.findUnique({
@@ -83,6 +84,8 @@ export async function POST(request) {
         data: { emailVerified: true },
         where: { id: farmerUserId },
       });
+
+      isActiveValue = user.status === true;
     } else {
       const user = await db.user.create({
         data: {
@@ -92,6 +95,7 @@ export async function POST(request) {
         },
       });
       farmerUserId = user.id;
+      isActiveValue = false;
     }
 
     const newFarmer = await db.farmerProfile.create({
@@ -100,7 +104,7 @@ export async function POST(request) {
         contactPerson: contactPerson || null,
         contactPersonPhone: contactPersonPhone || null,
         fullName: fullName || null,
-        isActive: isActive ?? false,
+        isActive: isActiveValue,
         landSize: landSize ? Number(landSize) : null,
         mainCrop: mainCrop || null,
         notes: notes || null,

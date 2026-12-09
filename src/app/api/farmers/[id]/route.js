@@ -46,7 +46,10 @@ export async function PUT(request, { params }) {
         );
       }
 
-      const existingUser = await db.user.findUnique({ where: { id } });
+      const existingUser = await db.user.findUnique({
+        include: { farmerProfile: { select: { userId: true } } },
+        where: { id },
+      });
 
       if (!existingUser) {
         return NextResponse.json(
@@ -67,6 +70,15 @@ export async function PUT(request, { params }) {
         },
         where: { id },
       });
+
+      // Đồng bộ FarmerProfile.isActive với User.status để 2 cột
+      // trạng thái trong bảng không mâu thuẫn nhau
+      if (existingUser.farmerProfile) {
+        await db.farmerProfile.update({
+          data: { isActive: status },
+          where: { userId: id },
+        });
+      }
 
       console.log("Đã cập nhật trạng thái nông dân:", updatedUser.id);
 

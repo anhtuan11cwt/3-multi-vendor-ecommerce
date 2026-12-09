@@ -15,7 +15,7 @@ export default async function Dashboard() {
 
   if (!session?.user?.id) {
     return (
-      <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-4 max-[319px]:space-y-3 sm:space-y-6">
         <Heading title="Tổng quan bảng điều khiển" />
         <p className="text-slate-600 text-sm dark:text-slate-400">
           Vui lòng đăng nhập để xem bảng điều khiển.
@@ -34,11 +34,11 @@ export default async function Dashboard() {
   ]);
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4 max-[319px]:space-y-3 sm:space-y-6">
       <Heading title="Tổng quan bảng điều khiển" />
       <LargeCards sales={sales} />
       <SmallCards orders={orders} />
-      <DashboardCharts />
+      <DashboardCharts orders={orders} sales={sales} />
       <CustomDataTable />
     </div>
   );
