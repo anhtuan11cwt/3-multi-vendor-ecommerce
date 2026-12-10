@@ -1,7 +1,10 @@
 import { CheckCircle2, PackageSearch } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import ClearCartOnPaid from "@/components/checkout/clear-cart-on-paid";
+import db from "@/lib/db";
 import { getData } from "@/lib/getData";
+import { getStripe } from "@/lib/stripe";
 
 const paymentMethodLabels = {
   cod: "Thanh toán khi nhận hàng",
@@ -22,8 +25,11 @@ function formatMoney(value) {
   });
 }
 
-export default async function OrderConfirmationPage({ params }) {
+export default async function OrderConfirmationPage({ params, searchParams }) {
   const { id } = await params;
+  const query = await searchParams;
+  const sessionId =
+    typeof query?.session_id === "string" ? query.session_id : null;
 
   let order = null;
   try {
@@ -54,6 +60,32 @@ export default async function OrderConfirmationPage({ params }) {
     );
   }
 
+  // Xác nhận thanh toán Stripe khi khách quay về trang này (thay webhook —
+  // dự án học tập): retrieve session, nếu đã trả tiền và metadata trỏ đúng
+  // đơn hàng này thì đánh dấu paymentStatus = "paid" (idempotent).
+  let paymentStatus = order.paymentStatus ?? "unpaid";
+
+  if (sessionId && paymentStatus !== "paid") {
+    try {
+      const stripeSession =
+        await getStripe().checkout.sessions.retrieve(sessionId);
+
+      if (
+        stripeSession.payment_status === "paid" &&
+        stripeSession.metadata?.orderId === id
+      ) {
+        await db.order.update({
+          data: { paymentStatus: "paid" },
+          where: { id },
+        });
+        paymentStatus = "paid";
+        order.paymentStatus = "paid";
+      }
+    } catch (error) {
+      console.error("Không thể xác nhận thanh toán Stripe:", error);
+    }
+  }
+
   const orderItems = order.orderItems ?? [];
   const subTotal = orderItems.reduce(
     (acc, item) => acc + Number(item.price) * Number(item.quantity),
@@ -62,6 +94,10 @@ export default async function OrderConfirmationPage({ params }) {
 
   return (
     <div className="mx-auto my-4 max-w-2xl rounded-lg border border-slate-200 bg-white px-3 py-6 shadow-sm sm:my-8 sm:px-8 sm:py-12 dark:border-slate-700 dark:bg-slate-900">
+      {sessionId && paymentStatus === "paid" && (
+        <ClearCartOnPaid orderId={order.id} />
+      )}
+
       <div className="text-center">
         <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-lime-100 text-lime-600 sm:mb-6 sm:h-16 sm:w-16 dark:bg-lime-950 dark:text-lime-400">
           <CheckCircle2 size={32} />
@@ -83,7 +119,14 @@ export default async function OrderConfirmationPage({ params }) {
         </p>
 
         <p className="mb-6 break-words text-slate-500 text-sm sm:mb-8 dark:text-slate-400">
-          Chúng tôi đã gửi hóa đơn qua email. Vui lòng kiểm tra hộp thư của bạn.
+          {order.paymentMethod === "credit-card" && paymentStatus !== "paid" ? (
+            <span className="font-medium text-amber-600 dark:text-amber-400">
+              Đơn hàng này chưa được thanh toán. Vui lòng hoàn tất thanh toán để
+              chúng tôi xử lý đơn.
+            </span>
+          ) : (
+            "Chúng tôi đã gửi hóa đơn qua email. Vui lòng kiểm tra hộp thư của bạn."
+          )}
         </p>
       </div>
 
@@ -113,6 +156,22 @@ export default async function OrderConfirmationPage({ params }) {
             </p>
             <p className="break-words text-slate-500 dark:text-slate-400">
               {paymentMethodLabels[order.paymentMethod] ?? order.paymentMethod}
+            </p>
+            <p className="break-words text-slate-500 dark:text-slate-400">
+              Thanh toán:{" "}
+              {paymentStatus === "paid" ? (
+                <span className="font-medium text-lime-600 dark:text-lime-400">
+                  Đã thanh toán online
+                </span>
+              ) : order.paymentMethod === "credit-card" ? (
+                <span className="font-medium text-amber-600 dark:text-amber-400">
+                  Chưa thanh toán
+                </span>
+              ) : (
+                <span className="font-medium text-slate-700 dark:text-slate-300">
+                  Thanh toán khi nhận hàng
+                </span>
+              )}
             </p>
             <p className="break-words text-slate-500 dark:text-slate-400">
               Trạng thái:{" "}

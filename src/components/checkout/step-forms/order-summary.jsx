@@ -44,6 +44,8 @@ export default function OrderSummary() {
       return;
     }
 
+    let redirected = false;
+
     const payload = {
       ...checkoutFormData,
       items: cartItems.map((item) => ({
@@ -77,16 +79,31 @@ export default function OrderSummary() {
       }
 
       console.log("API phản hồi:", result);
+
+      // Thanh toán online: server đã tạo Stripe Checkout Session ->
+      // chuyển hướng toàn trang tới checkout của Stripe.
+      // GIỮ NGUYÊN giỏ hàng + form checkout: nếu khách hủy thanh toán
+      // quay về thì đặt lại được luôn (cart sẽ xóa ở trang xác nhận
+      // sau khi thanh toán thành công — see ClearCartOnPaid).
+      if (result.url) {
+        toast.success("Đơn hàng đã tạo, đang chuyển tới trang thanh toán...");
+        setRedirecting(true);
+        redirected = true;
+        window.location.href = result.url;
+        return;
+      }
+
       toast.success("Tạo đơn hàng thành công");
       dispatch(clearCart());
       dispatch(resetCheckout());
       setRedirecting(true);
+      redirected = true;
       router.push(`/order-confirmation/${result.data.id}`);
     } catch (error) {
       console.error("Lỗi gọi API:", error);
       toast.error("Không thể kết nối máy chủ, vui lòng thử lại");
     } finally {
-      if (!redirecting) {
+      if (!redirected) {
         setLoading(false);
       }
     }

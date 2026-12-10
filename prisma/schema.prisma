@@ -217,10 +217,15 @@ model Order {
   wardCode      String
   shippingCost  Float
   paymentMethod String
-  subtotal      Float
-  total         Float
-  status        OrderStatus @default(PROCESSING)
-  orderNumber   String?
+  // Trạng thái thanh toán online: "unpaid" | "paid"
+  // Xác nhận bằng cách retrieve Stripe Checkout Session khi quay về trang
+  // confirmation (dự án học tập — không dùng webhook)
+  paymentStatus   String   @default("unpaid")
+  stripeSessionId String?
+  subtotal        Float
+  total           Float
+  status          OrderStatus @default(PROCESSING)
+  orderNumber     String?
   orderItems    OrderItem[]
   sales         Sale[]
   createdAt     DateTime    @default(now())

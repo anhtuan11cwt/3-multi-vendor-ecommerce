@@ -1,5 +1,8 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { toast } from "sonner";
 import CartBanner from "@/components/checkout/cart-banner";
 import StepForm from "@/components/checkout/step-form";
 import Steps from "@/components/checkout/steps";
@@ -11,7 +14,18 @@ const steps = [
   { number: 4, title: "Tóm tắt đơn hàng" },
 ];
 
-export default function CheckoutPage() {
+function CheckoutContent() {
+  const searchParams = useSearchParams();
+  const payment = searchParams.get("payment");
+
+  useEffect(() => {
+    if (payment === "cancelled") {
+      toast.error(
+        "Bạn đã hủy thanh toán. Đơn hàng được giữ ở trạng thái chưa thanh toán — bạn có thể đặt lại.",
+      );
+    }
+  }, [payment]);
+
   return (
     <div>
       <h1 className="mb-6 font-bold text-slate-800 text-xl sm:text-2xl dark:text-slate-100">
@@ -25,5 +39,13 @@ export default function CheckoutPage() {
         <StepForm />
       </div>
     </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense>
+      <CheckoutContent />
+    </Suspense>
   );
 }

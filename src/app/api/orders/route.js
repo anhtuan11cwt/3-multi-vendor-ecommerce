@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import db from "@/lib/db";
+import { getStripe } from "@/lib/stripe";
 import { orderApiSchema } from "@/lib/validations/checkout";
 
 const ORDER_NUMBER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -82,8 +83,55 @@ export async function POST(request) {
       );
     }
 
-    const { items, subtotal, shippingCost, total, ...customerInfo } =
-      parsed.data;
+    const {
+      items,
+      subtotal: _clientSubtotal,
+      shippingCost,
+      total: _clientTotal,
+      ...customerInfo
+    } = parsed.data;
+
+    // Tính lại giá từ DB theo productId — không tin giá client gửi
+    // (chống gửi giá sai; giá thực = salePrice || productPrice như giỏ hàng).
+    const productIds = [...new Set(items.map((item) => String(item.id)))];
+    const products = await db.product.findMany({
+      select: { id: true, productPrice: true, salePrice: true },
+      where: { id: { in: productIds } },
+    });
+    const priceByProductId = new Map(
+      products.map((product) => [
+        String(product.id),
+        Number(product.salePrice || product.productPrice),
+      ]),
+    );
+
+    const missingItems = items.filter(
+      (item) => !priceByProductId.has(String(item.id)),
+    );
+
+    if (missingItems.length > 0) {
+      return NextResponse.json(
+        {
+          message: `Sản phẩm không còn tồn tại: ${missingItems
+            .map((item) => item.title)
+            .join(", ")}`,
+          status: 400,
+        },
+        { status: 400 },
+      );
+    }
+
+    const pricedItems = items.map((item) => ({
+      ...item,
+      price: priceByProductId.get(String(item.id)),
+    }));
+
+    const shippingCostValue = Number(shippingCost);
+    const subtotal = pricedItems.reduce(
+      (sum, item) => sum + item.price * Number(item.quantity),
+      0,
+    );
+    const total = subtotal + shippingCostValue;
 
     // Gộp toàn bộ thao tác ghi vào một transaction nguyên tử:
     // nếu bất kỳ bước nào lỗi thì toàn bộ được rollback (không còn đơn hàng thiếu chi tiết).
@@ -93,17 +141,17 @@ export async function POST(request) {
           ...customerInfo,
           orderNumber: generateOrderNumber(8),
           province: customerInfo.province ?? "",
-          shippingCost: Number(shippingCost),
-          subtotal: Number(subtotal),
-          total: Number(total),
+          shippingCost: shippingCostValue,
+          subtotal,
+          total,
           userId,
           ward: customerInfo.ward ?? "",
         },
       });
 
-      const vendorIdByProductId = await resolveVendorIds(tx, items);
+      const vendorIdByProductId = await resolveVendorIds(tx, pricedItems);
 
-      for (const item of items) {
+      for (const item of pricedItems) {
         if (!vendorIdByProductId.has(String(item.id))) {
           throw new Error(
             `Không xác định được nhà cung cấp cho sản phẩm "${item.title}"`,
@@ -112,10 +160,10 @@ export async function POST(request) {
       }
 
       await tx.orderItem.createMany({
-        data: items.map((item) => ({
+        data: pricedItems.map((item) => ({
           imageUrl: item.imageUrl ?? null,
           orderId: newOrder.id,
-          price: Number(item.price),
+          price: item.price,
           productId: item.id,
           quantity: Number(item.quantity),
           title: item.title,
@@ -130,16 +178,16 @@ export async function POST(request) {
 
       // Tạo một bản ghi Sale cho từng sản phẩm (mỗi vendor tự có doanh số riêng)
       const sales = await Promise.all(
-        items.map((item) =>
+        pricedItems.map((item) =>
           tx.sale.create({
             data: {
               orderId: newOrder.id,
               productId: item.id,
               productImage: item.imageUrl ?? null,
-              productPrice: Number(item.price),
+              productPrice: item.price,
               productQuantity: Number(item.quantity),
               productTitle: item.title,
-              total: Number(item.price) * Number(item.quantity),
+              total: item.price * Number(item.quantity),
               vendorId: vendorIdByProductId.get(String(item.id)),
             },
           }),
@@ -153,6 +201,59 @@ export async function POST(request) {
     console.log("Chi tiết sản phẩm:", result.createdOrderItems);
     console.log("Doanh số đã tạo:", result.sales);
 
+    // Thanh toán online: tạo Stripe Checkout Session rồi redirect client tới
+    // trang checkout của Stripe (dự án học tập — không webhook, xác nhận
+    // thanh toán bằng cách retrieve session khi khách quay về trang xác nhận).
+    let checkoutUrl = null;
+
+    if (customerInfo.paymentMethod === "credit-card") {
+      const stripe = getStripe();
+      const baseUrl =
+        process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+
+      const lineItems = pricedItems.map((item) => ({
+        price_data: {
+          currency: "vnd",
+          product_data: { name: item.title ?? "Sản phẩm" },
+          // VND là zero-decimal trên Stripe: amount = số đồng nguyên
+          unit_amount: Math.round(item.price),
+        },
+        quantity: Number(item.quantity),
+      }));
+
+      if (shippingCostValue > 0) {
+        lineItems.push({
+          price_data: {
+            currency: "vnd",
+            product_data: { name: "Phí vận chuyển" },
+            unit_amount: Math.round(shippingCostValue),
+          },
+          quantity: 1,
+        });
+      }
+
+      const checkoutSession = await stripe.checkout.sessions.create({
+        cancel_url: `${baseUrl}/checkout?payment=cancelled`,
+        customer_email: customerInfo.email,
+        line_items: lineItems,
+        metadata: {
+          orderId: result.newOrder.id,
+          orderNumber: result.newOrder.orderNumber ?? "",
+        },
+        mode: "payment",
+        // payment_method_types đã bị Stripe gỡ (changelog 09/30/2026) —
+        // mặc định dùng các phương thức cấu hình trong Dashboard (card)
+        success_url: `${baseUrl}/order-confirmation/${result.newOrder.id}?session_id={CHECKOUT_SESSION_ID}`,
+      });
+
+      await db.order.update({
+        data: { stripeSessionId: checkoutSession.id },
+        where: { id: result.newOrder.id },
+      });
+
+      checkoutUrl = checkoutSession.url;
+    }
+
     return NextResponse.json(
       {
         data: result.newOrder,
@@ -160,6 +261,7 @@ export async function POST(request) {
         orderItems: result.createdOrderItems,
         sales: result.sales,
         status: 200,
+        url: checkoutUrl,
       },
       { status: 200 },
     );
