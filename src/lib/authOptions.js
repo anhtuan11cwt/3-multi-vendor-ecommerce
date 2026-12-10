@@ -15,6 +15,28 @@ export const authOptions = {
         token.name = user.name;
         token.role = user.role;
         token.status = user.status;
+        token.statusAt = Date.now();
+        return token;
+      }
+
+      // Token đã tồn tại (đang hoạt động): refetch trạng thái duyệt từ DB
+      // với throttle 30s — nông dân thấy trạng thái mới ngay khi quản trị
+      // viên duyệt mà không cần đăng xuất/đăng nhập lại.
+      const isStale = !token.statusAt || Date.now() - token.statusAt > 30_000;
+      if (token.id && isStale) {
+        try {
+          const freshUser = await db.user.findUnique({
+            select: { emailVerified: true, status: true },
+            where: { id: token.id },
+          });
+          if (freshUser) {
+            token.emailVerified = freshUser.emailVerified;
+            token.status = freshUser.status;
+          }
+        } catch (error) {
+          console.log("Không thể làm mới trạng thái session:", error.message);
+        }
+        token.statusAt = Date.now();
       }
       return token;
     },

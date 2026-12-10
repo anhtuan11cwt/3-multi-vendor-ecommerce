@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { deleteCloudinaryImages } from "@/lib/cloudinary";
 import db from "@/lib/db";
+import { sendMail } from "@/lib/mailer";
 import { farmerUpdateSchema } from "@/lib/validations/farmer";
 
 export async function GET(_request, { params }) {
@@ -80,6 +81,32 @@ export async function PUT(request, { params }) {
         });
       }
 
+      // Gửi email thông báo duyệt/từ chối — chỉ khi trạng thái thực sự đổi
+      // để tránh gửi lặp mỗi lần bấm lưu cùng trạng thái.
+      // Lỗi email chỉ log, không làm hỏng response duyệt.
+      if (existingUser.status !== status) {
+        try {
+          await sendMail({
+            description: status
+              ? "Tài khoản nông dân của bạn đã được quản trị viên phê duyệt. Bạn có thể đăng nhập và bắt đầu quản lý cửa hàng ngay bây giờ:"
+              : "Rất tiếc, hồ sơ nông dân của bạn chưa được phê duyệt. Bạn có thể gửi yêu cầu hỗ trợ để được giải đáp thêm:",
+            linkText: status ? "Đi đến bảng điều khiển" : "Gửi yêu cầu hỗ trợ",
+            name: existingUser.name,
+            redirectUrl: status ? "/dashboard" : "/dashboard/support",
+            subject: status
+              ? "Tài khoản nông dân đã được phê duyệt"
+              : "Hồ sơ nông dân chưa được phê duyệt",
+            to: existingUser.email,
+          });
+          console.log("Đã gửi email thông báo duyệt:", existingUser.id);
+        } catch (mailError) {
+          console.log(
+            "Không thể gửi email thông báo duyệt:",
+            mailError.message,
+          );
+        }
+      }
+
       console.log("Đã cập nhật trạng thái nông dân:", updatedUser.id);
 
       return NextResponse.json({
@@ -116,7 +143,7 @@ export async function PUT(request, { params }) {
 
     const data = parsed.data;
 
-    // Chỉ cập nhật những trường thực sự có trong request body
+    // Chỉ cập nhật những trường thực sự có trong nội dung yêu cầu
     const provided = (key) => Object.hasOwn(body, key);
     const updateData = {};
 

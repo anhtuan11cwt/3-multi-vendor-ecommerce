@@ -7,6 +7,7 @@ import {
   FolderTree,
   Image as ImageIcon,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Menu,
   Package,
@@ -51,6 +52,7 @@ const navLinks = [
   { href: "/dashboard/staff", icon: UserCog, label: "Nhân viên" },
   { href: "/dashboard/community", icon: Building2, label: "Cộng đồng" },
   { href: "/dashboard/wallet", icon: Wallet, label: "Ví" },
+  { href: "/dashboard/support", icon: LifeBuoy, label: "Hỗ trợ" },
   { href: "/dashboard/settings", icon: Settings, label: "Cài đặt" },
   { href: "/", icon: ShoppingCart, label: "Cửa hàng trực tuyến" },
 ];
@@ -80,9 +82,10 @@ function SidebarContent() {
   let visibleCatalogLinks = catalogLinks;
 
   if (role === "farmer" && !isApprovedFarmer) {
-    // Farmer chưa được duyệt: chỉ giữ mục cửa hàng trực tuyến (để đăng xuất
-    // từ user-avatar), ẩn toàn bộ quản lý
+    // Nông dân chưa được duyệt: giữ Hỗ trợ (hỏi về trạng thái duyệt) và
+    // cửa hàng trực tuyến (để đăng xuất từ user-avatar), ẩn quản lý
     visibleNavLinks = [
+      { href: "/dashboard/support", icon: LifeBuoy, label: "Hỗ trợ" },
       { href: "/", icon: ShoppingCart, label: "Cửa hàng trực tuyến" },
     ];
     visibleCatalogLinks = [];
@@ -91,13 +94,14 @@ function SidebarContent() {
       { href: "/dashboard/sales", icon: BadgeDollarSign, label: "Doanh số" },
       { href: "/dashboard/community", icon: Building2, label: "Cộng đồng" },
       { href: "/dashboard/wallet", icon: Wallet, label: "Ví" },
+      { href: "/dashboard/support", icon: LifeBuoy, label: "Hỗ trợ" },
       { href: "/dashboard/settings", icon: Settings, label: "Cài đặt" },
       { href: "/dashboard/profile", icon: User, label: "Hồ sơ" },
-      // Mục "Đơn hàng của tôi" bị bỏ đối với farmer: nông dân muốn mua hàng
-      // nên dùng một tài khoản user thường riêng để tránh nhầm lẫn.
+      // Mục "Đơn hàng của tôi" bị bỏ đối với nông dân: nông dân muốn mua hàng
+      // nên dùng một tài khoản khách hàng thường riêng để tránh nhầm lẫn.
       { href: "/", icon: ShoppingCart, label: "Cửa hàng trực tuyến" },
     ];
-    // Farmer chỉ quản lý sản phẩm và mã giảm giá do mình tạo
+    // Nông dân chỉ quản lý sản phẩm và mã giảm giá do mình tạo
     visibleCatalogLinks = [
       { href: "/dashboard/products", icon: Package, label: "Sản phẩm" },
       { href: "/dashboard/coupons", icon: Ticket, label: "Mã giảm giá" },

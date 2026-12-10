@@ -22,6 +22,18 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum TicketStatus {
+  OPEN
+  ANSWERED
+  CLOSED
+}
+
 model User {
   id                String         @id @default(auto()) @map("_id") @db.ObjectId
   name              String
@@ -40,6 +52,8 @@ model User {
   orders            Order[]
   sales             Sale[]
   coupons           Coupon[]
+  supportTickets    SupportTicket[]
+  withdrawals       WithdrawalRequest[]
 }
 
 model UserProfile {
@@ -241,4 +255,41 @@ model Sale {
   productPrice    Float?
   productQuantity Int
   createdAt       DateTime @default(now())
+}
+
+// Yêu cầu rút tiền của nông dân — số dư được tính lại từ Sale,
+// bảng này chỉ lưu phần rút (PENDING được trừ vào số dư khả dụng)
+model WithdrawalRequest {
+  id        String           @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String           @db.ObjectId
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Float
+  status    WithdrawalStatus @default(PENDING)
+  note      String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+}
+
+// Yêu cầu hỗ trợ: nông dân gửi → quản trị viên trả lời
+model SupportTicket {
+  id        String          @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String          @db.ObjectId
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject   String
+  status    TicketStatus    @default(OPEN)
+  messages  SupportMessage[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+}
+
+// Tin nhắn trong yêu cầu hỗ trợ — senderName lưu sẵn để hiển thị không cần join
+model SupportMessage {
+  id         String        @id @default(auto()) @map("_id") @db.ObjectId
+  ticketId   String        @db.ObjectId
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId   String        @db.ObjectId
+  senderName String
+  senderRole UserRole
+  content    String
+  createdAt  DateTime      @default(now())
 }
