@@ -3,6 +3,9 @@ import Breadcrumb from "@/components/front-end/Breadcrumb";
 import SafeImage from "@/components/front-end/SafeImage";
 import { getData } from "@/lib/getData";
 
+// Render theo yêu cầu — trang gọi API nội bộ nên không prerender lúc build
+export const dynamic = "force-dynamic";
+
 export default async function CategoryIndexPage() {
   const categories = await getData("categories");
 

@@ -2,6 +2,10 @@ import Navbar from "@/components/back-office/navbar";
 import Sidebar from "@/components/back-office/sidebar";
 import { SidebarProvider } from "@/components/back-office/sidebar-provider";
 
+// Dashboard render theo yêu cầu (không prerender lúc build) —
+// các trang gọi API nội bộ qua getData() nên không được đóng băng thành HTML tĩnh
+export const dynamic = "force-dynamic";
+
 export default function BackOfficeLayout({ children }) {
   return (
     <SidebarProvider>
